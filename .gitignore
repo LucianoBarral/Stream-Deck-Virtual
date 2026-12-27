@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+crates/deck-app/gen/
+ui/src/tokens.css
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.kotlin/
+entrega/

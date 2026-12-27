@@ -1,0 +1,44 @@
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; }
+body {
+  background: var(--case);
+  color: var(--ink);
+  font: 400 14px/1.4 Barlow, 'Segoe UI', sans-serif;
+  overflow: hidden;
+  user-select: none;
+  color-scheme: dark;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 32px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--cap); white-space: nowrap;
+  transition: background 120ms, transform var(--press-ms) var(--press);
+}
+.btn:hover { background: var(--cap-high); }
+.btn:active { transform: scale(0.96); }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+.btn.quiet { background: none; border-color: transparent; }
+.btn.quiet:hover { background: var(--cap); }
+.btn.icon { width: 32px; padding: 0; }
+.btn.danger { color: var(--fail); }
+.btn.main { background: var(--signal); border-color: var(--signal); color: #fff; font-weight: 600; }
+
+.field { display: grid; gap: 5px; }
+.field > span, .caption { color: var(--ink-soft); font-size: 13px; }
+input:not([type='color'], [type='file'], [type='checkbox'], [type='range']), select, textarea {
+  width: 100%; min-width: 0; min-height: 34px; padding: 6px 10px;
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--well); user-select: text;
+}
+textarea { resize: vertical; min-height: 64px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+* { scrollbar-width: thin; scrollbar-color: var(--cap-high) transparent; }
