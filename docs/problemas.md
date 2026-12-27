@@ -40,6 +40,15 @@ O Windows só cria o controle quando o programa toca algum som na saída padrão
 
 O arquivo estava com problema, e o app abriu a última cópia boa. O arquivo com problema foi preservado na mesma pasta. Veja [o arquivo de configuração](configuracao.md).
 
+### O antivírus barrou o app
+
+O programa ainda não tem assinatura digital, e o Microsoft Defender já marcou uma versão de teste como `Bearfoos.A!ml`. O final `!ml` indica uma suspeita do modelo automático, não um vírus conhecido.
+
+- **Não desligue o antivírus.**
+- Baixe só da página de [Releases](https://github.com/LucianoBarral/Stream-Deck-Virtual/releases/latest) e compare o código SHA-256, como explica a [instalação](instalacao.md).
+- Se o código bater e o aviso continuar, [abra um relato](https://github.com/LucianoBarral/Stream-Deck-Virtual/issues/new/choose) com o nome do aviso e a versão do app. Você também pode [enviar o arquivo à Microsoft](https://www.microsoft.com/wdsi/filesubmission) para análise.
+- Na dúvida, não instale. O código está aberto, e você pode [montar o seu](desenvolvimento.md).
+
 ### O app não se atualizou
 
 - A atualização automática existe a partir da 1.4.0. Antes disso, [instale à mão](instalacao.md).
