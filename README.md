@@ -7,9 +7,10 @@
 **Um deck de atalhos para o seu PC, na tela do Windows ou em um celular ou tablet Android.**
 
 [![Testes](https://github.com/LucianoBarral/Stream-Deck-Virtual/actions/workflows/testes.yml/badge.svg)](https://github.com/LucianoBarral/Stream-Deck-Virtual/actions/workflows/testes.yml)
-[![Versão](https://img.shields.io/github/v/release/LucianoBarral/Stream-Deck-Virtual?label=vers%C3%A3o)](https://github.com/LucianoBarral/Stream-Deck-Virtual/releases/latest)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-2f8fe5)
-![Android](https://img.shields.io/badge/Android-8%2B-3aa878)
+[![Versão](docs/imagens/selos/versao.svg)](https://github.com/LucianoBarral/Stream-Deck-Virtual/releases/latest)
+![Windows](docs/imagens/selos/windows.svg)
+![Android](docs/imagens/selos/android.svg)
+[![Licença MIT](docs/imagens/selos/licenca.svg)](LICENSE)
 
 [**Baixar**](https://github.com/LucianoBarral/Stream-Deck-Virtual/releases/latest) · [Instalar](docs/instalacao.md) · [Guia de uso](docs/guia.md) · [Problemas comuns](docs/problemas.md) · [Novidades](CHANGELOG.md)
 
@@ -23,6 +24,7 @@
 - **Vários tamanhos e tipos.** Botões, pastas, sliders, knobs e widgets, em uma grade de até 12 × 12. Uma tecla pode ocupar vários espaços e ter até quatro ícones.
 - **Macros.** Toque, segundo toque e toque longo têm listas de ações próprias.
 - **Páginas prontas.** Spotify, Discord, OBS, YouTube, Navegador, Windows, Desempenho e Meus apps, com um clique.
+- **Atualização automática.** O PC e o Android buscam as versões novas aqui no GitHub. Você baixa uma vez só.
 - **Dados ao vivo.** CPU, GPU, memória, internet, disco, bateria, relógio, timer, cronômetro, contador e a música tocando, com capa.
 - **Barra de knobs.** Até quatro, visíveis em todas as páginas. Dá para trocar, reordenar ou esconder.
 - **Perfis automáticos.** O deck muda sozinho conforme o programa em uso.
@@ -78,6 +80,10 @@ flowchart LR
 - O Windows bloqueia atalhos enviados para programas abertos como administrador.
 - O Discord não informa quando você se muta dentro dele. O ícone dessas teclas alterna a cada toque, e segurar a tecla corrige se ele sair do passo.
 - O brilho só funciona em monitores com DDC/CI.
+
+## Licença
+
+[MIT](LICENSE). Você pode usar, mudar e distribuir, até em projetos pagos, desde que mantenha o aviso de licença. A fonte e os ícones têm as próprias licenças, na pasta [`licencas`](licencas).
 
 ## Créditos
 

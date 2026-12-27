@@ -8,6 +8,7 @@
   import Obs from './Obs.svelte';
   import Presets from './Presets.svelte';
   import Strip from './Strip.svelte';
+  import Updates from './Updates.svelte';
   import tokens from '../tokens.json';
   import { api, mergeLive, storeAppIcon } from './lib/api.js';
   import { drop, firstFree, fit, ink, isFree, newId, span } from './lib/grid.js';
@@ -31,6 +32,7 @@
   let drag = $state.raw(null);
   let gridEl;
   let stripEl = $state.raw(null);
+  let update = $state.raw(null); // versão deste app, e a que está pronta para instalar
   let busy = $state(null); // página pronta sendo montada
 
   let profile = $derived(config.profiles.find((p) => p.id === config.activeProfile));
@@ -70,6 +72,13 @@
     } catch (e) {
       message = { text: `Não salvo: ${e}`, bad: true, unsaved: true };
     }
+  }
+  /** O app fecha e reabre, então a última edição precisa estar no disco. */
+  async function installUpdate() {
+    if (saveTimer) await save();
+    if (message?.unsaved) return;
+    say('Atualizando. O app volta em alguns segundos, na bandeja.');
+    try { await api.installUpdate(); } catch (e) { say(String(e), true); }
   }
   function travel(from, to) {
     if (!from.length) return [from, to];
@@ -362,7 +371,9 @@
         if (state === 'failed') say(error, true);
         if (state !== 'started') setTimeout(() => (status = {}), state === 'failed' ? 4000 : 220);
       }),
+      api.on('update', (u) => (update = u)),
     ];
+    api.updateInfo().then((u) => (update = u), console.error);
     Promise.all(stops).then(() => api.watch(page.id)); // O primeiro pedido pode ter saído antes de os avisos estarem ligados.
     return () => stops.forEach((s) => s.then((stop) => stop()));
   });
@@ -378,6 +389,7 @@
     <button class="btn quiet icon" disabled={!redo.length} onclick={doRedo} aria-label="Refazer" title="Refazer (Ctrl+Y)"><Icon name="redo-2" /></button>
     <p class:bad={message?.bad} role="status" data-tauri-drag-region>{message?.text ?? ''}</p>
     {#if message && !message.unsaved}<button class="btn quiet icon" onclick={() => (message = null)} aria-label="Fechar aviso"><Icon name="x" size={14} /></button>{/if}
+    {#if update?.ready}<button class="btn" onclick={installUpdate}><Icon name="refresh-cw" size={15} /> Atualizar para {update.ready}</button>{/if}
     <button class="btn main" onclick={() => api.showDeck()}>Mostrar o deck</button>
     <span class="win">
       <button class="btn quiet icon" onclick={api.minimize} aria-label="Minimizar"><Icon name="minus" size={16} /></button>
@@ -500,6 +512,8 @@
       <label class="field"><span>Atalho para mostrar ou esconder</span>
         <input value={config.hotkey} onchange={(e) => { const v = e.target.value.trim(); change((c) => (c.hotkey = v)); }} />
       </label>
+
+      <Updates info={update} onmessage={say} />
     {/if}
   </aside>
 </div>

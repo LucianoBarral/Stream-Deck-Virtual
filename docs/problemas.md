@@ -40,6 +40,12 @@ O Windows só cria o controle quando o programa toca algum som na saída padrão
 
 O arquivo estava com problema, e o app abriu a última cópia boa. O arquivo com problema foi preservado na mesma pasta. Veja [o arquivo de configuração](configuracao.md).
 
+### O app não se atualizou
+
+- A atualização automática existe a partir da 1.4.0. Antes disso, [instale à mão](instalacao.md).
+- No PC, o app espera ficar parado por 10 minutos. O editor mostra a versão em **Atualizações**.
+- No Android, toque em **Atualizar para…** ao menos uma vez e permita a instalação.
+
 ### Não achei meu problema
 
 [Abra um relato](https://github.com/LucianoBarral/Stream-Deck-Virtual/issues/new/choose) com a versão do app, a do Windows ou do Android, e o que você fez antes de acontecer.

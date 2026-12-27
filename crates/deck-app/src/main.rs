@@ -3,6 +3,7 @@
 mod commands;
 mod live;
 mod remote;
+mod update;
 mod windows;
 
 use commands::{App, Exec, InnerState};
@@ -92,6 +93,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     if !std::env::args().any(|a| a == TRAY_ONLY) {
         windows::open_editor(&handle)?;
     }
+    update::start(&handle);
     Ok(())
 }
 
@@ -131,6 +133,8 @@ fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _, _| windows::report(windows::open_editor(app))))
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(update::Updates::default())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
                 .with_handler(|app, _, e| {
@@ -166,6 +170,9 @@ fn main() {
             remote::invite_device,
             remote::cancel_invite,
             remote::revoke_device,
+            update::update_info,
+            update::check_update,
+            update::install_update,
         ])
         .setup(setup)
         .build(tauri::generate_context!())

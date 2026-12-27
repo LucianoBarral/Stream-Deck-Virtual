@@ -54,6 +54,10 @@ Fica em [`live.rs`](../crates/deck-app/src/live.rs). Uma thread dorme até algo 
 
 Quando o programa não informa o estado, como o Discord, a tecla guarda o próprio. O toque alterna, e uma falha desfaz a troca. O toque longo pode repetir a ação sem alternar, para corrigir um desencontro.
 
+## Atualização
+
+O PC ([`update.rs`](../crates/deck-app/src/update.rs)) e o Android ([`Updater.kt`](../android/app/src/main/java/app/streamdeckvirtual/deck/Updater.kt)) leem um arquivo pequeno da versão mais nova no GitHub, no máximo a cada 6 horas quando dá certo. O pacote só é instalado depois de conferido. O PC espera o deck ficar parado e reabre na bandeja; o Android instala ao sair do app, se já tiver permissão.
+
 ## Regras de leveza
 
 1. Fechar o editor destrói a janela e libera o WebView2. O resto continua na bandeja.

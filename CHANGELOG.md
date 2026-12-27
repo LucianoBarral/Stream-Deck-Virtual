@@ -2,6 +2,15 @@
 
 As versões seguem o formato `maior.menor.correção`.
 
+## 1.4.0 (27/12/2026)
+
+- **Atualização automática no PC.** O app procura versões novas no GitHub, baixa e instala quando você não está usando. O editor também mostra o botão **Atualizar**.
+- **Atualização automática no Android.** O app baixa a versão nova enquanto está aberto e mostra o botão **Atualizar**. No Android 12 ou mais novo, depois da primeira permissão, ele instala sozinho quando você sai do app.
+- Cada pacote é conferido antes de instalar: no PC pela assinatura do projeto, e no Android pela assinatura do app.
+- O código passa a ter a licença MIT.
+
+Quem tem uma versão anterior precisa instalar esta à mão, uma última vez.
+
 ## 1.3.1 (27/12/2026)
 
 - As teclas **Mudo** e **Ensurdecer** do Discord trocam de ícone a cada toque. Segurar acerta o ícone se ele sair do passo.

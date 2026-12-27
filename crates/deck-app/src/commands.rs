@@ -177,6 +177,7 @@ impl App {
     }
 
     pub fn press(&self, surface: &str, id: &str, hold: bool) -> Result<(), String> {
+        self.live.touch();
         let kind = self.config().item(id).map(|i| i.kind.clone());
         let steps = match &kind {
             Some(Kind::Button { hold: steps, .. }) if hold => steps.clone(),
@@ -201,6 +202,7 @@ impl App {
     }
 
     pub fn set_level(&self, id: &str, value: f32) -> Result<(), String> {
+        self.live.touch();
         let target = match self.config().item(id).map(|i| &i.kind) {
             Some(Kind::Slider { target } | Kind::Knob { target }) => target.clone(),
             _ => return Err("Este controle não existe mais".into()),

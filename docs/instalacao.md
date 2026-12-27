@@ -13,7 +13,7 @@
 O aviso aparece porque o programa não tem assinatura digital paga. Se quiser, confira antes se o arquivo é o mesmo que foi publicado: compare o resultado deste comando com o código da página da versão.
 
 ```powershell
-Get-FileHash .\Stream-Deck-Virtual-1.3.1-instalador.exe
+Get-FileHash .\Stream-Deck-Virtual-*-instalador.exe
 ```
 
 O app fica na bandeja, perto do relógio. **Clique no ícone** para mostrar ou esconder o deck. Com o **botão direito**, você abre o editor ou sai.
@@ -36,8 +36,17 @@ O código vale por 2 minutos e para um aparelho. Para conectar outro, gere um c�
 
 ## Atualizar
 
-- **PC:** feche o app pelo ícone da bandeja, em **Sair**, e abra o instalador novo.
-- **Android:** instale o APK novo por cima.
+A partir da 1.4.0, os dois apps se atualizam sozinhos. Quem tem uma versão anterior instala a nova à mão, uma última vez.
+
+**No PC**, o app procura versões novas ao abrir e a cada 6 horas. Ele baixa em segundo plano e instala quando as janelas estão fechadas e ninguém toca no deck há 10 minutos. Ele não reinicia com um timer ou cronômetro em uso, nem com uma tecla de dois estados ligada. Para não esperar, abra o editor e clique em **Atualizar para…** ou, em **Atualizações**, em **Procurar agora**.
+
+**No Android**, o app procura enquanto está aberto. Com a versão nova baixada, aparece o botão **Atualizar para…** no canto de cima.
+
+1. Toque no botão.
+2. Na primeira vez, o Android pede para permitir que o Stream Deck Virtual instale apps. Permita.
+3. Confirme a atualização.
+
+No Android 12 ou mais novo, depois dessa permissão, as próximas entram sozinhas quando você sai do app. Alguns aparelhos ainda podem pedir a confirmação.
 
 Seu deck, seus perfis e os aparelhos conectados continuam lá.
 

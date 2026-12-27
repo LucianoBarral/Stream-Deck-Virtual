@@ -8,7 +8,8 @@ Só a versão mais recente recebe correções.
 
 ## Como o projeto protege você
 
-- **Sem conta e sem nuvem.** O app não envia estatísticas. Ele só acessa a internet quando uma tecla sua pede.
+- **Sem conta e sem nuvem.** O app não envia estatísticas. Ele só acessa a internet quando uma tecla sua pede e para procurar versões novas no GitHub, que recebe o que qualquer site recebe, como o seu endereço IP.
+- **Atualizações conferidas.** O PC só instala um pacote com a assinatura do projeto. O Android só aceita um APK com a mesma assinatura do app instalado.
 - **Rede local com criptografia.** A conexão usa TLS, e o aparelho confere a impressão digital do certificado do PC.
 - **Pareamento curto.** O código vale por 2 minutos, para um aparelho e por até 5 tentativas.
 - **Porta fechada sem uso.** Sem aparelho conectado nem convite aberto, o PC não escuta a rede.

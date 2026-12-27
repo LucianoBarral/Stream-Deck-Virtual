@@ -22,3 +22,7 @@ Não envie o `identity.json` nem o `devices.json` da sua pasta de configuração
 - **O aparelho não conhece os comandos.** Nada do que está configurado em uma tecla sai do PC.
 - **Dados reais.** Se um número não pode ser medido, ele não aparece.
 - **Textos em português claro**, dizendo o que aconteceu e o que fazer.
+
+## Licença
+
+Ao enviar uma mudança, você concorda em publicá-la com a [licença MIT](LICENSE) do projeto.

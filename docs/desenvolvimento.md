@@ -48,18 +48,26 @@ O programa pronto guarda os caminhos das bibliotecas, e eles incluem o seu nome 
 $env:RUSTFLAGS = "--remap-path-prefix=$env:USERPROFILE\.cargo=cargo"
 ```
 
-## Assinatura do APK
+## Chaves de assinatura
 
-A chave fica **fora do projeto**, em `%USERPROFILE%\.streamdeck-virtual`: `assinatura.p12`, com o nome de chave `deck`, e `assinatura.properties`, com a linha `senha=…`. Sem ela, o APK sai sem assinatura e não instala.
+As chaves ficam **fora do projeto**, em `%USERPROFILE%\.streamdeck-virtual`:
 
-Guarde uma cópia dos dois arquivos em lugar seguro e nunca os envie ao repositório. O Android só atualiza um app com a mesma chave.
+| Arquivo | Para quê |
+|---|---|
+| `assinatura.p12` e `assinatura.properties` | Assinar o APK. O nome da chave é `deck`, e o segundo arquivo tem a linha `senha=…` |
+| `atualizacao.key` | Assinar o instalador do PC. A parte pública está em `tauri.conf.json` |
+
+Guarde uma cópia em lugar seguro e nunca as envie ao repositório. **Sem elas, os apps já instalados recusam as versões novas.**
 
 ## Publicar uma versão
 
 1. Mude o número em `Cargo.toml`, `package.json` e `crates/deck-app/tauri.conf.json`. Se o Android mudou, também em `android/app/build.gradle.kts`, aumentando o `versionCode`.
 2. Escreva as novidades no [`CHANGELOG.md`](../CHANGELOG.md).
-3. Rode os testes, gere o instalador e o APK, e experimente os dois.
-4. Crie a versão no GitHub, com os arquivos e o SHA-256 de cada um.
+3. Rode `node scripts/publicar.mjs`. Ele monta, assina e deixa tudo em `entrega/<versão>`. Experimente os dois apps.
+4. Faça o commit e o push, incluindo o selo da versão, que o script atualiza.
+5. Rode `node scripts/publicar.mjs --sem-montar --enviar`. Ele cria a versão no GitHub.
+
+A partir daí, os apps instalados a encontram sozinhos. Eles leem dois arquivos da versão mais nova: `latest.json`, no PC, e `android.json`, no Android. Por isso, **toda** versão publicada precisa dos dois, e o script cuida disso.
 
 ## Onde fica cada coisa
 

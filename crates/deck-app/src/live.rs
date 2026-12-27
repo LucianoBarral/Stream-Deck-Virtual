@@ -18,6 +18,8 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager};
 
 const SAMPLE: Duration = Duration::from_secs(1);
+/// Tempo sem toques até o deck contar como parado.
+const CALM: Duration = Duration::from_secs(10 * 60);
 const FOREVER: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// O que muda em uma tecla. A interface só desenha isto.
@@ -92,6 +94,8 @@ pub struct Live {
     flipping: Mutex<HashSet<String>>,
     counters: Mutex<BTreeMap<String, u64>>,
     counters_file: PathBuf,
+    /// Último toque em uma tecla, slider ou knob.
+    touched: Mutex<Option<Instant>>,
     /// Perfil escolhido pelo usuário, para onde voltar quando a troca automática acaba.
     base: Mutex<Option<String>>,
 }
@@ -108,8 +112,20 @@ impl Live {
             flipping: Mutex::default(),
             counters: Mutex::new(counters),
             counters_file,
+            touched: Mutex::default(),
             base: Mutex::default(),
         }
+    }
+
+    pub fn touch(&self) {
+        *self.touched.lock().unwrap() = Some(Instant::now());
+    }
+
+    /// Reiniciar agora não atrapalha: ninguém toca há um tempo, e nada que só existe na memória se perde.
+    pub fn resting(&self) -> bool {
+        self.touched.lock().unwrap().is_none_or(|t| t.elapsed() >= CALM)
+            && self.flipped.lock().unwrap().is_empty()
+            && self.timers.lock().unwrap().values().all(|t| matches!(t, Timer::Done))
     }
 
     pub fn poke(&self) {
@@ -727,7 +743,9 @@ mod tests {
         assert!(open().counters.lock().unwrap().is_empty());
         let _ = std::fs::remove_file(&file);
 
+        assert!(live.resting(), "ninguém tocou ainda");
         live.press_stopwatch("s", false);
+        assert!(!live.resting(), "um cronômetro andando não pode se perder");
         std::thread::sleep(Duration::from_millis(30));
         live.press_stopwatch("s", false);
         let stopped = |l: &Live| matches!(l.timers.lock().unwrap().get("s"), Some(Timer::Stopped(d)) if *d >= Duration::from_millis(30));

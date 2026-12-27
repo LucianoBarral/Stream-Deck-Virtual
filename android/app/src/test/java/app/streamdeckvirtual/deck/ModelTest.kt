@@ -78,4 +78,15 @@ class ModelTest {
         assertNull(spill(a, item("d", 9)))
         assertNull(spill(a, a))
     }
+
+    @Test
+    fun atualizacaoSoAceitaVersaoNovaDoProjeto() {
+        val base = "https://github.com/LucianoBarral/Stream-Deck-Virtual/releases/download/v9/a.apk"
+        fun json(code: Int, url: String = base, sha: String = "AB".repeat(32)) = """{"versionCode":$code,"version":"9.0.0","url":"$url","sha256":"$sha"}"""
+        assertEquals(Release(9, "9.0.0", base, "ab".repeat(32)), parseRelease(json(9), 5))
+        assertEquals(null, parseRelease(json(5), 5))
+        assertEquals(null, parseRelease(json(4), 5))
+        assertEquals(true, runCatching { parseRelease(json(9, "https://exemplo.com/a.apk"), 5) }.isFailure)
+        assertEquals(true, runCatching { parseRelease(json(9, sha = "12"), 5) }.isFailure)
+    }
 }
