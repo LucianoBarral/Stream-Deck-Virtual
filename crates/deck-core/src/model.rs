@@ -550,8 +550,17 @@ impl Profile {
     /// Ações que afetam o PC, listadas para o usuário antes de aceitar um perfil importado.
     pub fn risks(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
-        for it in self.pages.iter().flat_map(|p| &p.items) {
+        // A barra conta mesmo escondida: quem importa pode mostrá-la depois.
+        for it in self.pages.iter().flat_map(|p| &p.items).chain(&self.dials) {
             let name = if it.label.is_empty() { "Tecla sem nome" } else { &it.label };
+            match &it.kind {
+                Kind::Slider { target } | Kind::Knob { target } => match target {
+                    Level::Mic => out.push(format!("{name}: ajusta ou muta o microfone")),
+                    Level::Obs(which) => out.push(format!("{name}: ajusta ou muta uma fonte no OBS {which}").trim_end().to_string()),
+                    Level::MasterVolume | Level::App(_) | Level::Brightness => {}
+                },
+                Kind::Button { .. } | Kind::Folder { .. } | Kind::Widget { .. } => {}
+            }
             for step in it.steps() {
                 // Sem `_`: uma ação nova só compila depois de decidir se ela merece aviso.
                 match step {
@@ -582,6 +591,7 @@ impl Profile {
                     Step::Sound { file, .. } => out.push(format!("{name}: toca o arquivo {file}")),
                     Step::Mic { .. } => out.push(format!("{name}: liga, desliga ou ajusta o microfone")),
                     Step::Level { target: Level::Mic, .. } => out.push(format!("{name}: ajusta o microfone")),
+                    Step::Level { target: Level::Obs(which), .. } => out.push(format!("{name}: ajusta uma fonte no OBS {which}").trim_end().to_string()),
                     Step::Device { .. } => out.push(format!("{name}: troca o aparelho de áudio")),
                     Step::Obs { op, name: which } => out.push(format!("{name}: {} no OBS {which}", match op {
                         ObsOp::Stream => "inicia ou encerra a transmissão",
@@ -600,7 +610,7 @@ impl Profile {
                     Step::Window { op: WindowOp::Focus | WindowOp::Minimize | WindowOp::Maximize | WindowOp::Pin, .. }
                     | Step::Media { .. }
                     | Step::Volume { .. }
-                    | Step::Level { target: Level::MasterVolume | Level::App(_) | Level::Brightness | Level::Obs(_), .. }
+                    | Step::Level { target: Level::MasterVolume | Level::App(_) | Level::Brightness, .. }
                     | Step::StopSounds
                     | Step::Page { .. }
                     | Step::Back
@@ -967,6 +977,12 @@ mod tests {
         assert!(c.profiles[0].risks().contains(&"Arquivos: envia dados (POST) para o endereço http://a/b: x=1".to_string()));
         set(&mut c, Step::Mic { op: VolumeOp::ToggleMute });
         assert!(c.profiles[0].risks().iter().any(|r| r.starts_with("Arquivos:") && r.contains("microfone")));
+        let p = &mut c.profiles[0];
+        p.strip = false;
+        (p.dials[0].label, p.dials[0].kind) = ("Voz".into(), Kind::Knob { target: Level::Mic });
+        (p.dials[1].label, p.dials[1].kind) = ("Jogo".into(), Kind::Knob { target: Level::Obs("Mic".into()) });
+        assert!(p.risks().contains(&"Voz: ajusta ou muta o microfone".to_string()));
+        assert!(p.risks().contains(&"Jogo: ajusta ou muta uma fonte no OBS Mic".to_string()));
         set(&mut c, Step::Obs { op: ObsOp::VirtualCam, name: String::new() });
         assert!(c.profiles[0].risks().contains(&"Arquivos: liga ou desliga a câmera virtual no OBS".to_string()));
     }

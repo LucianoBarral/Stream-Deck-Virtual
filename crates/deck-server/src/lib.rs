@@ -331,6 +331,8 @@ async fn serve(inner: Arc<Inner>, tcp: TcpStream) -> Option<()> {
     // Se o aparelho foi removido depois da conferência da chave, a remoção não viu esta conexão.
     if !inner.devices.contains(&device) {
         inner.conns.lock().unwrap().remove(&conn);
+        ws.send(denied()).await.ok()?;
+        return ws.close(None).await.ok();
     }
     inner.host.changed();
     let _ = tx.try_send(inner.config_message().to_string());
