@@ -1,7 +1,7 @@
 # Stream Deck virtual: design da v1
 
 Data: 2026-12-27
-Status: aguardando aprovação
+Status: aprovado e entregue. Documento histórico: o estado atual está em [arquitetura](../arquitetura.md).
 
 ## Objetivo
 

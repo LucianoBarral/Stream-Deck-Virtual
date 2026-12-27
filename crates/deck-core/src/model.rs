@@ -549,15 +549,24 @@ impl Profile {
 
     /// Ações que afetam o PC, listadas para o usuário antes de aceitar um perfil importado.
     pub fn risks(&self) -> Vec<String> {
-        let mut out = Vec::new();
+        let mut out: Vec<String> = Vec::new();
         for it in self.pages.iter().flat_map(|p| &p.items) {
             let name = if it.label.is_empty() { "Tecla sem nome" } else { &it.label };
             for step in it.steps() {
+                // Sem `_`: uma ação nova só compila depois de decidir se ela merece aviso.
                 match step {
                     Step::Open { target, args } => out.push(format!("{name}: abre {target} {args}").trim_end().to_string()),
                     Step::Text { text } => out.push(format!("{name}: digita \"{text}\"")),
                     Step::Hotkey { keys } => out.push(format!("{name}: envia o atalho {keys}")),
-                    Step::Web { url, .. } => out.push(format!("{name}: chama o endereço {url}")),
+                    Step::Web { url, method, body } => {
+                        let verb = match method {
+                            Method::Get => "chama",
+                            Method::Post => "envia dados (POST) para",
+                            Method::Put => "envia dados (PUT) para",
+                        };
+                        let body = if body.is_empty() { String::new() } else { format!(": {body}") };
+                        out.push(format!("{name}: {verb} o endereço {url}{body}"));
+                    }
                     Step::System { op } => out.push(format!("{name}: {}", match op {
                         SystemOp::Lock => "bloqueia o PC",
                         SystemOp::ScreenOff => "apaga a tela do PC",
@@ -571,12 +580,39 @@ impl Profile {
                     }
                     Step::Mouse { .. } => out.push(format!("{name}: usa o mouse")),
                     Step::Sound { file, .. } => out.push(format!("{name}: toca o arquivo {file}")),
-                    Step::Obs { op: ObsOp::Stream, .. } => out.push(format!("{name}: inicia ou encerra a transmissão no OBS")),
-                    Step::Obs { op: ObsOp::Record, .. } => out.push(format!("{name}: inicia ou encerra a gravação no OBS")),
-                    _ => {}
+                    Step::Mic { .. } => out.push(format!("{name}: liga, desliga ou ajusta o microfone")),
+                    Step::Level { target: Level::Mic, .. } => out.push(format!("{name}: ajusta o microfone")),
+                    Step::Device { .. } => out.push(format!("{name}: troca o aparelho de áudio")),
+                    Step::Obs { op, name: which } => out.push(format!("{name}: {} no OBS {which}", match op {
+                        ObsOp::Stream => "inicia ou encerra a transmissão",
+                        ObsOp::Record => "inicia ou encerra a gravação",
+                        ObsOp::PauseRecord => "pausa a gravação",
+                        ObsOp::Scene => "troca a cena",
+                        ObsOp::Source => "mostra ou esconde uma fonte",
+                        ObsOp::Mute => "liga ou desliga o som de uma fonte",
+                        ObsOp::VirtualCam => "liga ou desliga a câmera virtual",
+                        ObsOp::Replay => "liga ou desliga o buffer de replay",
+                        ObsOp::SaveReplay => "salva o replay",
+                        ObsOp::Studio => "liga ou desliga o modo estúdio",
+                        ObsOp::Transition => "leva a prévia ao ar",
+                    }).trim_end().to_string()),
+                    // Só mudam o que se vê ou se ouve no próprio PC, ou o próprio deck.
+                    Step::Window { op: WindowOp::Focus | WindowOp::Minimize | WindowOp::Maximize | WindowOp::Pin, .. }
+                    | Step::Media { .. }
+                    | Step::Volume { .. }
+                    | Step::Level { target: Level::MasterVolume | Level::App(_) | Level::Brightness | Level::Obs(_), .. }
+                    | Step::StopSounds
+                    | Step::Page { .. }
+                    | Step::Back
+                    | Step::Profile { .. }
+                    | Step::LockProfile
+                    | Step::Delay { .. } => {}
                 }
             }
         }
+        // Uma tecla pode repetir a mesma ação no toque, no segundo toque e ao segurar.
+        let mut seen = HashSet::new();
+        out.retain(|r| seen.insert(r.clone()));
         out
     }
 
@@ -927,6 +963,12 @@ mod tests {
         let mut c = Config::default();
         set(&mut c, Step::System { op: SystemOp::ShutDown });
         assert!(c.profiles[0].risks().contains(&"Arquivos: desliga o PC".to_string()));
+        set(&mut c, Step::Web { url: "http://a/b".into(), method: Method::Post, body: "x=1".into() });
+        assert!(c.profiles[0].risks().contains(&"Arquivos: envia dados (POST) para o endereço http://a/b: x=1".to_string()));
+        set(&mut c, Step::Mic { op: VolumeOp::ToggleMute });
+        assert!(c.profiles[0].risks().iter().any(|r| r.starts_with("Arquivos:") && r.contains("microfone")));
+        set(&mut c, Step::Obs { op: ObsOp::VirtualCam, name: String::new() });
+        assert!(c.profiles[0].risks().contains(&"Arquivos: liga ou desliga a câmera virtual no OBS".to_string()));
     }
 
     #[test]

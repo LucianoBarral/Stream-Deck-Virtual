@@ -328,6 +328,10 @@ async fn serve(inner: Arc<Inner>, tcp: TcpStream) -> Option<()> {
     let (tx, mut rx) = mpsc::channel(256);
     let conn = inner.next.fetch_add(1, Ordering::Relaxed);
     inner.conns.lock().unwrap().insert(conn, Conn { device: device.clone(), tx: tx.clone() });
+    // Se o aparelho foi removido depois da conferência da chave, a remoção não viu esta conexão.
+    if !inner.devices.contains(&device) {
+        inner.conns.lock().unwrap().remove(&conn);
+    }
     inner.host.changed();
     let _ = tx.try_send(inner.config_message().to_string());
     drop(tx); // A única cópia fica em `conns`: tirar de lá encerra esta conexão.
@@ -372,6 +376,9 @@ async fn serve(inner: Arc<Inner>, tcp: TcpStream) -> Option<()> {
 
 fn handle(inner: &Inner, device: &str, text: &str) -> Option<Value> {
     let failed = |id: &str, error: String| Some(json!({ "t": "action", "state": "failed", "item": id, "error": error }));
+    if !inner.devices.contains(device) {
+        return None;
+    }
     match serde_json::from_str(text).ok()? {
         FromDevice::Press { id, hold } => inner.host.press(device, &id, hold).err().and_then(|e| failed(&id, e)),
         FromDevice::Level { id, value } => inner.host.set_level(&id, value).err().and_then(|e| failed(&id, e)),

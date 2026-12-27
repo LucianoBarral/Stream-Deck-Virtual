@@ -58,7 +58,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
                 _ => {}
             }
             match remote::device_of(surface) {
-                Some(device) => remote::send(&on_event, Some(device), "action", &event),
+                Some(device) => remote::send(&on_event, Some(device), "action", &remote::public(event)),
                 None => drop(on_event.emit_to(surface, "action", event)),
             }
         }

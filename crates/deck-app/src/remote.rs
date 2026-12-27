@@ -1,7 +1,7 @@
 //! Liga o servidor de aparelhos ao app e oferece os comandos de pareamento ao editor.
 
 use crate::commands::App;
-use deck_core::Config;
+use deck_core::{Config, Event};
 use deck_server::{DeviceInfo, Host, Server, INVITE_TTL};
 use serde::Serialize;
 use std::net::Ipv4Addr;
@@ -10,6 +10,14 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 /// Separa os aparelhos das janelas na origem de cada toque.
 const PREFIX: &str = "device:";
+
+/// O erro pode citar o caminho de um arquivo ou programa. O aparelho só fica sabendo que falhou.
+pub fn public(event: Event) -> Event {
+    match event {
+        Event::Failed { item, .. } => Event::Failed { item, error: "Falhou. Teste a tecla no editor do PC para ver o motivo".into() },
+        other => other,
+    }
+}
 
 pub fn device_of(surface: &str) -> Option<&str> {
     surface.strip_prefix(PREFIX)

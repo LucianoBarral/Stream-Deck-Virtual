@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Problemas comuns
+    url: https://github.com/LucianoBarral/Stream-Deck-Virtual/blob/main/docs/problemas.md
+    about: Veja se o seu caso já tem resposta
+  - name: Falha de segurança
+    url: https://github.com/LucianoBarral/Stream-Deck-Virtual/security/advisories/new
+    about: Relate em particular, sem abrir uma Issue
